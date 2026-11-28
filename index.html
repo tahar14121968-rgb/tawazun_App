@@ -1,0 +1,2047 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توازن (Tawazun) — منصة الدراسة واللياقة البدنية المتكاملة</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Arabic & English Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'Inter', 'system-ui', 'sans-serif'],
+            num: ['Inter', '"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          colors: {
+            study: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+            fit: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .num-font {
+      font-family: 'Inter', 'IBM Plex Sans Arabic', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Flashcard 3D flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .card-3d {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-3d.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-study-600 selection:text-white">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-study-600 via-indigo-600 to-fit-600 flex items-center justify-center text-white font-extrabold shadow-sm text-lg">
+            ⚖️
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                توازن • الدراسة واللياقة
+              </h1>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-fit-50 text-fit-700 dark:bg-fit-950 dark:text-fit-300 border border-fit-200 dark:border-fit-800">
+                مجاني 100% • بدون إعلانات أو مبيعات
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              منصتك الشخصية للتركيز العميق، الاستدعاء النشط، وبناء اللياقة البدنية
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Metrics, Backup Controls & Theme Switcher -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Streak -->
+          <div title="سلسلة الأيام المتتالية"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-bold">
+            <span>🔥</span>
+            <span id="header-streak" class="num-font">0</span>
+            <span class="hidden md:inline font-medium">يوم</span>
+          </div>
+
+          <!-- XP Points -->
+          <div title="نقاط الالتزام والإنجاز"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-study-50 dark:bg-study-950/70 border border-study-200 dark:border-study-800 text-study-700 dark:text-study-300 text-xs sm:text-sm font-bold">
+            <span>⚡</span>
+            <span id="header-xp" class="num-font">0</span>
+            <span class="text-[11px] font-semibold">XP</span>
+          </div>
+
+          <!-- Export JSON Backup -->
+          <button type="button" onclick="exportBackupJSON()" title="تصدير نسخة احتياطية JSON"
+            class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition cursor-pointer">
+            <span>📥</span>
+            <span class="hidden lg:inline mr-1">تصدير</span>
+          </button>
+
+          <!-- Import JSON Backup -->
+          <label title="استيراد نسخة احتياطية JSON"
+            class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition cursor-pointer">
+            <span>📤</span>
+            <span class="hidden lg:inline mr-1">استيراد</span>
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+
+          <!-- Dark/Light Theme Toggle -->
+          <button type="button" onclick="toggleTheme()" aria-label="تبديل المظهر"
+            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+            <span id="icon-sun" class="hidden">☀️</span>
+            <span id="icon-moon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav aria-label="الأقسام الرئيسية" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2.5 pt-1">
+        <button data-nav="dashboard" onclick="switchView('dashboard')"
+          class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+          <span>📊</span>
+          <span>لوحة القيادة</span>
+        </button>
+        <button data-nav="study" onclick="switchView('study')"
+          class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+          <span>📚</span>
+          <span>الدراسة والتركيز</span>
+        </button>
+        <button data-nav="fitness" onclick="switchView('fitness')"
+          class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+          <span>💪</span>
+          <span>الرياضة واللياقة</span>
+        </button>
+        <button data-nav="analytics" onclick="switchView('analytics')"
+          class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+          <span>📈</span>
+          <span>الإحصائيات والعادات</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Non-blocking Toast Banner -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%]">
+    <div id="toast-box" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold backdrop-blur-md">
+      <span id="toast-text"></span>
+      <button type="button" onclick="hideToast()" class="opacity-75 hover:opacity-100 px-1 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: DAILY DASHBOARD                                               -->
+    <!-- ===================================================================== -->
+    <section id="view-dashboard" class="view-section space-y-6">
+      <!-- Top Hero Summary & Mind-Body Balance -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Overall Daily Progress Card -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span id="today-date-label" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 mb-2"></span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                ملخص إنجازك اليومي
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                اجمع بين صفاء الذهن وقوة الجسد بخطوات يومية ثابتة وقابلة للقياس.
+              </p>
+            </div>
+            <div class="text-left">
+              <span class="text-xs text-slate-500 dark:text-slate-400 block">التقدم العام اليوم</span>
+              <span id="dash-overall-pct" class="num-font text-3xl font-extrabold bg-gradient-to-l from-study-600 to-fit-600 bg-clip-text text-transparent">0%</span>
+            </div>
+          </div>
+
+          <!-- Dual Progress Bars -->
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-study-600 dark:text-study-400">📚 هدف الدراسة والتركيز (<span id="dash-study-mins" class="num-font">0</span> / <span id="dash-study-goal" class="num-font">120</span> دقيقة)</span>
+                <span id="dash-study-pct" class="num-font">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="dash-study-bar" class="h-full bg-study-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-fit-600 dark:text-fit-400">💪 هدف النشاط البدني (<span id="dash-fit-mins" class="num-font">0</span> / <span id="dash-fit-goal" class="num-font">45</span> دقيقة)</span>
+                <span id="dash-fit-pct" class="num-font">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="dash-fit-bar" class="h-full bg-fit-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" onclick="switchView('study')"
+              class="px-4 py-2.5 rounded-xl bg-study-600 hover:bg-study-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              ⏱️ ابدأ جلسة دراسة
+            </button>
+            <button type="button" onclick="switchView('fitness')"
+              class="px-4 py-2.5 rounded-xl bg-fit-600 hover:bg-fit-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              🏋️ ابدأ تمرين اليوم
+            </button>
+            <button type="button" onclick="addWaterCup()"
+              class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs sm:text-sm font-bold transition cursor-pointer">
+              💧 + كوب ماء (<span id="dash-water-cups" class="num-font">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Mind-Body Balance Card -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-study-900 to-fit-900 text-white rounded-3xl p-6 shadow-md flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/15">مؤشر توازن الذهن والجسم</span>
+            <span id="balance-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400 text-slate-950">متوازن</span>
+          </div>
+
+          <div class="my-auto space-y-3">
+            <div class="flex items-baseline gap-2">
+              <span id="balance-score" class="num-font text-4xl sm:text-5xl font-extrabold">100</span>
+              <span class="text-sm text-slate-300">/ 100 نقطة توازن</span>
+            </div>
+            <p id="balance-advice" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              توازنك ممتاز! الجمع بين التحصيل الذهني والنشاط الحركي يرفع كفاءة الذاكرة والتركيز.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-center">
+            <div class="bg-white/10 rounded-xl p-2">
+              <span class="block text-[11px] text-slate-300">المهام المنجزة</span>
+              <span id="dash-tasks-done" class="num-font text-base font-extrabold">0/0</span>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2">
+              <span class="block text-[11px] text-slate-300">البطاقات المتقنة</span>
+              <span id="dash-cards-mastered" class="num-font text-base font-extrabold">0</span>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2">
+              <span class="block text-[11px] text-slate-300">التمارين المسجلة</span>
+              <span id="dash-workouts-count" class="num-font text-base font-extrabold">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Today Overview Grid (Tasks + Habits + Active Workout) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Priority Study Tasks Preview -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">📌 أولويات الدراسة اليوم</h3>
+              <button type="button" onclick="switchView('study')" class="text-xs font-bold text-study-600 dark:text-study-400 hover:underline cursor-pointer">الكل ←</button>
+            </div>
+            <div id="dash-tasks-preview" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Daily Habits Checklist -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">✅ العادات اليومية المشتركة</h3>
+              <span id="dash-habits-count" class="num-font text-xs font-bold text-fit-600 dark:text-fit-400">0/5</span>
+            </div>
+            <div id="dash-habits-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Today's Fitness Snapshot -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">🏃 ملخص اللياقة والترطيب</h3>
+              <button type="button" onclick="switchView('fitness')" class="text-xs font-bold text-fit-600 dark:text-fit-400 hover:underline cursor-pointer">التفاصيل ←</button>
+            </div>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/60 flex items-center justify-between">
+                <span class="font-bold text-sky-900 dark:text-sky-200">💧 شرب الماء اليوم</span>
+                <span class="num-font font-extrabold text-sky-700 dark:text-sky-300"><span id="dash-water-liters">0.0</span> / <span id="dash-water-target">2.5</span> لتر</span>
+              </div>
+              <div class="p-3 rounded-xl bg-fit-50/80 dark:bg-fit-950/40 border border-fit-200/70 dark:border-fit-800/60 flex items-center justify-between">
+                <span class="font-bold text-fit-900 dark:text-fit-200">🔥 التمارين المنجزة</span>
+                <span id="dash-recent-workout" class="font-bold text-fit-700 dark:text-fit-300 truncate max-w-[140px]">لا يوجد بعد</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between">
+                <span class="font-bold text-slate-700 dark:text-slate-300">🎯 السعرات المستهدفة</span>
+                <span id="dash-calories-target" class="num-font font-extrabold text-slate-900 dark:text-white">2200 kcal</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: STUDY & DEEP FOCUS HUB                                        -->
+    <!-- ===================================================================== -->
+    <section id="view-study" class="view-section hidden space-y-6">
+      <!-- Top Row: Smart Pomodoro Timer + Study Tasks Planner -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Smart Pomodoro Timer -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-study-600 dark:text-study-400">مؤقت التركيز العميق</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">بومودورو الذكي (Pomodoro)</h3>
+            </div>
+            <span id="pomo-mode-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-study-100 text-study-800 dark:bg-study-950 dark:text-study-300">
+              جلسة تركيز
+            </span>
+          </div>
+
+          <!-- Preset Selector -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setPomodoroPreset(25, 5)"
+              class="pomo-preset-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-study-500 transition cursor-pointer">
+              25 / 5 د
+            </button>
+            <button type="button" onclick="setPomodoroPreset(50, 10)"
+              class="pomo-preset-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-study-500 transition cursor-pointer">
+              50 / 10 د
+            </button>
+            <button type="button" onclick="toggleCustomPomoInputs()"
+              class="pomo-preset-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-study-500 transition cursor-pointer">
+              مخصص ⚙️
+            </button>
+          </div>
+
+          <!-- Custom Duration Inputs -->
+          <div id="custom-pomo-panel" class="hidden grid grid-cols-2 gap-2 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">التركيز (دقيقة)</label>
+              <input id="custom-focus-min" type="number" min="1" max="180" value="40"
+                class="num-font w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">الاستراحة (دقيقة)</label>
+              <input id="custom-break-min" type="number" min="1" max="60" value="8"
+                class="num-font w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <button type="button" onclick="applyCustomPomodoro()"
+              class="col-span-2 py-1.5 rounded-lg bg-study-600 text-white text-xs font-bold cursor-pointer">
+              تطبيق الوقت المخصص
+            </button>
+          </div>
+
+          <!-- Clock Face -->
+          <div class="text-center py-4 bg-gradient-to-b from-study-50/70 to-transparent dark:from-study-950/40 rounded-2xl border border-study-100/80 dark:border-study-900/50">
+            <div id="pomo-clock" class="num-font text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              25:00
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              الجلسات المكتملة اليوم: <span id="pomo-sessions-count" class="num-font font-extrabold text-study-600 dark:text-study-400">0</span>
+            </p>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="flex items-center gap-2.5">
+            <button id="pomo-toggle-btn" type="button" onclick="togglePomodoro()"
+              class="flex-1 py-3 px-4 rounded-xl bg-study-600 hover:bg-study-700 text-white font-extrabold text-sm shadow-sm transition cursor-pointer">
+              ▶️ ابدأ التركيز
+            </button>
+            <button type="button" onclick="resetPomodoro()"
+              class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition cursor-pointer">
+              إعادة
+            </button>
+            <button type="button" onclick="completePomodoroEarly()" title="تسجيل الجلسة فوراً"
+              class="py-3 px-3 rounded-xl bg-fit-50 hover:bg-fit-100 dark:bg-fit-950 dark:hover:bg-fit-900 text-fit-700 dark:text-fit-300 font-bold text-xs border border-fit-200 dark:border-fit-800 transition cursor-pointer">
+              ✓ إتمام
+            </button>
+          </div>
+        </div>
+
+        <!-- Study Tasks Planner -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">مخطط المهام الدراسية</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">نظّم موادك حسب الأولوية والوقت المقدر</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setTaskScopeFilter('all')" class="task-scope-btn px-3 py-1 rounded-lg text-xs font-bold cursor-pointer" data-scope="all">الكل</button>
+                <button type="button" onclick="setTaskScopeFilter('daily')" class="task-scope-btn px-3 py-1 rounded-lg text-xs font-bold cursor-pointer" data-scope="daily">يومية</button>
+                <button type="button" onclick="setTaskScopeFilter('weekly')" class="task-scope-btn px-3 py-1 rounded-lg text-xs font-bold cursor-pointer" data-scope="weekly">أسبوعية</button>
+              </div>
+            </div>
+
+            <!-- Add Task Form -->
+            <form onsubmit="addStudyTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+              <input id="task-title" type="text" required placeholder="عنوان المهمة الدراسية (مثال: حل تمارين التفاضل)"
+                class="sm:col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-study-500" />
+              <input id="task-subject" type="text" required placeholder="المادة (رياضيات / برمجة)"
+                class="sm:col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-study-500" />
+              <select id="task-priority"
+                class="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold">
+                <option value="high">أولوية عالية</option>
+                <option value="medium" selected>متوسطة</option>
+                <option value="low">عادية</option>
+              </select>
+              <div class="sm:col-span-2 flex gap-1.5">
+                <input id="task-mins" type="number" min="5" max="300" value="45" title="الوقت المقدر بالدقائق"
+                  class="num-font w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold text-center" />
+                <select id="task-scope" title="النطاق"
+                  class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-1.5 py-2 text-xs font-bold">
+                  <option value="daily">يومي</option>
+                  <option value="weekly">أسبوعي</option>
+                </select>
+              </div>
+              <button type="submit"
+                class="sm:col-span-12 py-2 rounded-xl bg-study-600 hover:bg-study-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                + إضافة مهمة دراسية
+              </button>
+            </form>
+
+            <!-- Tasks List -->
+            <div id="study-tasks-list" class="space-y-2 max-h-72 overflow-y-auto pl-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Active Recall Flashcards + Cornell / Quick Summary Notes -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Active Recall Flashcards -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🧠 الاستدعاء النشط (Flashcards)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">اختبر ذاكرتك وصنّف البطاقة حسب صعوبة الاسترجاع</p>
+            </div>
+            <span id="fc-progress-text" class="num-font text-xs font-bold px-3 py-1 rounded-full bg-study-50 dark:bg-study-950 text-study-700 dark:text-study-300">
+              1 / 1
+            </span>
+          </div>
+
+          <!-- 3D Flip Card -->
+          <div class="perspective-1000">
+            <div id="study-card-3d" onclick="flipStudyCard()" class="card-3d cursor-pointer">
+              <!-- Front -->
+              <div class="card-face absolute inset-0 rounded-2xl p-6 bg-gradient-to-br from-study-50 to-indigo-100/60 dark:from-slate-800 dark:to-study-950/60 border border-study-200/80 dark:border-study-800 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span id="fc-subject-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-white/80 dark:bg-slate-900/80 text-study-700 dark:text-study-300">عام</span>
+                  <span id="fc-ease-tag" class="text-xs font-bold"></span>
+                </div>
+                <p id="fc-question-text" class="text-center text-base sm:text-lg font-extrabold text-slate-900 dark:text-white my-auto leading-relaxed"></p>
+                <span class="text-center text-[11px] text-slate-500 dark:text-slate-400">اضغط لقلب البطاقة وإظهار الإجابة</span>
+              </div>
+
+              <!-- Back -->
+              <div class="card-face card-back absolute inset-0 rounded-2xl p-6 bg-slate-900 text-white border border-slate-700 flex flex-col justify-between">
+                <span class="text-xs font-bold text-indigo-300">الإجابة النموذجية:</span>
+                <p id="fc-answer-text" class="text-center text-sm sm:text-base font-medium text-slate-100 my-auto leading-relaxed"></p>
+                <span class="text-center text-[11px] text-indigo-300">اضغط للعودة للسؤال</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spaced Repetition Rating Buttons -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="rateStudyCard('hard')"
+              class="py-2.5 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/80 dark:hover:bg-rose-900 text-rose-800 dark:text-rose-200 text-xs font-extrabold transition cursor-pointer">
+              🔴 صعب
+            </button>
+            <button type="button" onclick="rateStudyCard('medium')"
+              class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/80 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-200 text-xs font-extrabold transition cursor-pointer">
+              🟡 متوسط
+            </button>
+            <button type="button" onclick="rateStudyCard('easy')"
+              class="py-2.5 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-xs font-extrabold transition cursor-pointer">
+              🟢 سهل
+            </button>
+          </div>
+
+          <!-- Navigation + Quick Add Flashcard -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="prevStudyCard()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">→ السابقة</button>
+            <button type="button" onclick="toggleAddCardForm()" class="px-3 py-1.5 rounded-xl bg-study-50 dark:bg-study-950 text-study-700 dark:text-study-300 text-xs font-bold cursor-pointer">+ بطاقة جديدة</button>
+            <button type="button" onclick="nextStudyCard()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">التالية ←</button>
+          </div>
+
+          <form id="new-card-form" onsubmit="addStudyCard(event)" class="hidden space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="new-card-subject" type="text" placeholder="المادة (مثال: فيزياء)" required
+                class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+              <input id="new-card-q" type="text" placeholder="السؤال أو المفهوم *" required
+                class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            </div>
+            <input id="new-card-a" type="text" placeholder="الإجابة أو الشرح المختصر *" required
+              class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            <button type="submit" class="w-full py-2 rounded-xl bg-study-600 text-white text-xs font-bold cursor-pointer">حفظ البطاقة</button>
+          </form>
+        </div>
+
+        <!-- Cornell Notes & Quick Lesson Summary -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">📝 ملاحظات كورنيل (Cornell Notes)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">قسّم الدرس إلى أسئلة مفتاحية، ملاحظات، وملخص نهائي</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="copyCornellNotes()"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition cursor-pointer">
+                  📋 نسخ
+                </button>
+                <button type="button" onclick="downloadCornellNotesTxt()"
+                  class="px-3 py-1.5 rounded-xl bg-study-50 hover:bg-study-100 dark:bg-study-950 text-study-700 dark:text-study-300 text-xs font-bold transition cursor-pointer">
+                  ⬇️ تصدير TXT
+                </button>
+              </div>
+            </div>
+
+            <input id="note-topic" type="text" oninput="saveCornellNotes()" placeholder="عنوان الدرس أو الموضوع..."
+              class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-study-500" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-5">
+                <label class="block text-[11px] font-bold text-study-600 dark:text-study-400 mb-1">الكلمات المفتاحية والأسئلة</label>
+                <textarea id="note-cues" rows="5" oninput="saveCornellNotes()" placeholder="- ما هو القانون الأساسي؟&#10;- مصطلحات مهمة..."
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-study-500"></textarea>
+              </div>
+              <div class="sm:col-span-7">
+                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">الشرح والملاحظات التفصيلية</label>
+                <textarea id="note-main" rows="5" oninput="saveCornellNotes()" placeholder="اكتب الأفكار الرئيسية والأمثلة هنا..."
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-study-500"></textarea>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-fit-600 dark:text-fit-400 mb-1">ملخص الدرس في سطرين (Summary)</label>
+              <textarea id="note-summary" rows="2" oninput="saveCornellNotes()" placeholder="خلاصة ما فهمته بأسلوبك الخاص..."
+                class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-study-500"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: FITNESS & WORKOUT HUB                                         -->
+    <!-- ===================================================================== -->
+    <section id="view-fitness" class="view-section hidden space-y-6">
+      <!-- Top Row: Global Workout Templates + HIIT/Rest Timers -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Workout Templates & Builder -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-fit-600 dark:text-fit-400">قوالب عالمية جاهزة</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">مخطط التمارين اليومية</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="selectWorkoutTemplate('home')" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" data-tpl="home">🏠 منزلي</button>
+              <button type="button" onclick="selectWorkoutTemplate('gym')" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" data-tpl="gym">🏋️ مقاومة/جيم</button>
+              <button type="button" onclick="selectWorkoutTemplate('cardio')" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" data-tpl="cardio">⚡ كارديو HIIT</button>
+              <button type="button" onclick="selectWorkoutTemplate('mobility')" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" data-tpl="mobility">🧘 إطالة ومرونة</button>
+            </div>
+          </div>
+
+          <div id="template-details-box" class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 id="tpl-title" class="text-base font-extrabold text-slate-900 dark:text-white"></h4>
+                <p id="tpl-desc" class="text-xs text-slate-500 dark:text-slate-400"></p>
+              </div>
+              <button type="button" onclick="logTemplateWorkout()"
+                class="px-4 py-2 rounded-xl bg-fit-600 hover:bg-fit-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                ✓ تسجيل إتمام هذا البرنامج
+              </button>
+            </div>
+            <div id="tpl-exercises-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Custom Exercise Logger Form -->
+          <form onsubmit="logCustomExercise(event)" class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <h4 class="text-xs font-extrabold text-slate-700 dark:text-slate-300">تسجيل تمرين مخصص في سجلك الشخصي:</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+              <input id="ex-name" type="text" required placeholder="اسم التمرين (مثال: ضغط / جري)"
+                class="col-span-2 sm:col-span-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+              <input id="ex-sets" type="number" min="1" max="30" value="3" placeholder="المجموعات" title="المجموعات (Sets)"
+                class="num-font sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs text-center" />
+              <input id="ex-reps" type="text" value="12 تكرار" placeholder="التكرارات أو المدة"
+                class="sm:col-span-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs" />
+              <input id="ex-weight" type="text" placeholder="الوزن / المدة (20kg أو 20د)"
+                class="sm:col-span-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs" />
+            </div>
+            <button type="submit"
+              class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-fit-600 dark:hover:bg-fit-700 text-white text-xs font-bold transition cursor-pointer">
+              + إضافة إلى سجل التمارين والأداء
+            </button>
+          </form>
+        </div>
+
+        <!-- Interactive Rest & HIIT / Tabata Timer -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-fit-700 via-teal-800 to-slate-900 text-white rounded-3xl p-6 shadow-md flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-emerald-200">مؤقت التمارين الصوتي</span>
+              <h3 class="text-lg font-extrabold">مؤقت الراحة و HIIT / Tabata</h3>
+            </div>
+            <span id="hiit-phase-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/15">
+              جاهز
+            </span>
+          </div>
+
+          <!-- Mode Buttons -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="startRestCountdown(45)"
+              class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer">
+              راحة 45 ث
+            </button>
+            <button type="button" onclick="startRestCountdown(90)"
+              class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer">
+              راحة 90 ث
+            </button>
+            <button type="button" onclick="setupTabataMode()"
+              class="py-2 px-2 rounded-xl bg-emerald-400 text-slate-950 hover:bg-emerald-300 text-xs font-extrabold transition cursor-pointer">
+              Tabata 20/10
+            </button>
+          </div>
+
+          <!-- Timer Display -->
+          <div class="text-center py-4 bg-black/25 rounded-2xl border border-white/10">
+            <div id="fit-timer-display" class="num-font text-5xl sm:text-6xl font-extrabold tracking-wider">00:45</div>
+            <p id="fit-timer-sub" class="text-xs text-emerald-200 mt-2">اختر مدة الراحة أو وضع تاباتا (8 جولات)</p>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button id="fit-timer-btn" type="button" onclick="toggleFitTimer()"
+              class="flex-1 py-3 px-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm transition cursor-pointer">
+              ▶️ تشغيل المؤقت
+            </button>
+            <button type="button" onclick="resetFitTimer()"
+              class="py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition cursor-pointer">
+              إيقاف
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Workout Log History + Nutrition/Hydration Calculator & Water Tracker -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Workout Performance Log -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">📋 سجل التمارين والأداء</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">تابع تطور أوزانك وتكراراتك بمرور الوقت</p>
+            </div>
+            <span id="total-logged-exercises" class="num-font text-xs font-bold px-3 py-1 rounded-full bg-fit-50 dark:bg-fit-950 text-fit-700 dark:text-fit-300">0 تمرين</span>
+          </div>
+
+          <div id="workout-history-list" class="space-y-2.5 max-h-80 overflow-y-auto pl-1"></div>
+        </div>
+
+        <!-- Daily Hydration, Calories & Protein Calculator -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">💧 حاسبة الماء والسعرات والبروتين</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">احسب احتياجك اليومي وتابع شرب الماء بضغطة زر</p>
+          </div>
+
+          <!-- Body Metrics Inputs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">الوزن (كجم)</label>
+              <input id="calc-weight" type="number" min="30" max="250" value="72" oninput="recalculateNutrition()"
+                class="num-font w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">الطول (سم)</label>
+              <input id="calc-height" type="number" min="120" max="230" value="175" oninput="recalculateNutrition()"
+                class="num-font w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">العمر (سنة)</label>
+              <input id="calc-age" type="number" min="12" max="90" value="22" oninput="recalculateNutrition()"
+                class="num-font w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">مستوى النشاط</label>
+              <select id="calc-activity" onchange="recalculateNutrition()"
+                class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold">
+                <option value="1.2">خامل</option>
+                <option value="1.375">نشاط خفيف</option>
+                <option value="1.55" selected>متوسط (3-5 أيام)</option>
+                <option value="1.725">عالي (6-7 أيام)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Calculated Results -->
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200/70 dark:border-sky-800/60">
+              <span class="block text-[11px] font-bold text-sky-700 dark:text-sky-300">الماء اليومي</span>
+              <span id="res-water" class="num-font text-lg font-extrabold text-sky-900 dark:text-white">2.5 لتر</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/60">
+              <span class="block text-[11px] font-bold text-amber-700 dark:text-amber-300">السعرات اليومية</span>
+              <span id="res-calories" class="num-font text-lg font-extrabold text-amber-900 dark:text-white">2450 kcal</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-fit-50 dark:bg-fit-950/50 border border-fit-200/70 dark:border-fit-800/60">
+              <span class="block text-[11px] font-bold text-fit-700 dark:text-fit-300">البروتين اليومي</span>
+              <span id="res-protein" class="num-font text-lg font-extrabold text-fit-900 dark:text-white">125 جم</span>
+            </div>
+          </div>
+
+          <!-- Interactive Water Counter -->
+          <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/60 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-sky-900 dark:text-sky-200">عدّاد شرب الماء اليومي (كوب = 250 مل)</span>
+              <span class="num-font text-xs font-bold text-sky-700 dark:text-sky-300">
+                <span id="fit-water-liters">0.00</span> / <span id="fit-water-target">2.50</span> لتر
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-white dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="fit-water-bar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="addWaterCup()"
+                class="flex-1 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition cursor-pointer">
+                + إضافة كوب (250 مل)
+              </button>
+              <button type="button" onclick="removeWaterCup()"
+                class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer">
+                -1
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: ANALYTICS & SHARED HABITS TRACKER                             -->
+    <!-- ===================================================================== -->
+    <section id="view-analytics" class="view-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Weekly Chart (Canvas) -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">📈 التحليل الأسبوعي للدراسة والرياضة</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">مقارنة دقائق التركيز الدراسي ودقائق النشاط البدني خلال آخر 7 أيام</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-bold">
+              <span class="inline-flex items-center gap-1.5 text-study-600 dark:text-study-400">
+                <span class="w-3 h-3 rounded-sm bg-study-600 inline-block"></span> الدراسة (دقيقة)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-fit-600 dark:text-fit-400">
+                <span class="w-3 h-3 rounded-sm bg-fit-500 inline-block"></span> الرياضة (دقيقة)
+              </span>
+            </div>
+          </div>
+
+          <div class="w-full h-64 relative">
+            <canvas id="weekly-chart-canvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- Shared Habits Tracker -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🌿 متتبع العادات اليومية</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">عادات تجمع بين الأداء الذهني والصحة الجسدية</p>
+            </div>
+            <span id="analytics-habits-pct" class="num-font text-xs font-extrabold px-3 py-1 rounded-full bg-fit-50 dark:bg-fit-950 text-fit-700 dark:text-fit-300">0%</span>
+          </div>
+
+          <div id="analytics-habits-list" class="space-y-2.5"></div>
+
+          <!-- Add Custom Habit -->
+          <form onsubmit="addCustomHabit(event)" class="flex gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <input id="new-habit-title" type="text" required placeholder="أضف عادة يومية جديدة..."
+              class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-fit-600 hover:bg-fit-700 text-white text-xs font-bold cursor-pointer">
+              + إضافة
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 mt-8 border-t border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+    منصة توازن (Tawazun) — تطبيق مجاني 100% للدراسة واللياقة البدنية • جميع بياناتك محفوظة محلياً في متصفحك مع إمكانية التصدير الاحتياطي.
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. WORKOUT TEMPLATES & STARTER DATA
+       ========================================================================= */
+    const WORKOUT_TEMPLATES = {
+      home: {
+        title: 'تمارين منزلية شاملة بدون معدات (Full Body Bodyweight)',
+        desc: 'مدة التمرين: 30 دقيقة • مناسب لتنشيط الدورة الدموية وزيادة التحمل العضلي في المنزل.',
+        durationMin: 30,
+        exercises: [
+          { name: 'تمرين القرفصاء (Bodyweight Squats)', sets: 3, reps: '15 تكرار' },
+          { name: 'تمرين الضغط (Push-ups)', sets: 3, reps: '12 تكرار' },
+          { name: 'تمرين البلانك (Plank Hold)', sets: 3, reps: '45 ثانية' },
+          { name: 'الاندفاع الأمامي (Alternating Lunges)', sets: 3, reps: '12 لكل ساق' }
+        ]
+      },
+      gym: {
+        title: 'تمارين المقاومة وبناء القوة (Upper/Lower Strength)',
+        desc: 'مدة التمرين: 50 دقيقة • يركز على القوة العضلية والتدرج في الأوزان.',
+        durationMin: 50,
+        exercises: [
+          { name: 'ضغط الصدر بالبار أو الدمبل (Bench Press)', sets: 4, reps: '10 تكرارات' },
+          { name: 'سحب الظهر الأرضي أو العقلة (Lat Pulldown)', sets: 4, reps: '10 تكرارات' },
+          { name: 'سكوات بالوزن (Goblet / Barbell Squat)', sets: 4, reps: '10 تكرارات' },
+          { name: 'رفرفة جانبية للكتف (Lateral Raises)', sets: 3, reps: '15 تكرار' }
+        ]
+      },
+      cardio: {
+        title: 'كارديو ولياقة قلبية عالية الكثافة (HIIT Conditioning)',
+        desc: 'مدة التمرين: 25 دقيقة • يرفع معدل حرق السعرات ويحسّن كفاءة القلب والتنفس.',
+        durationMin: 25,
+        exercises: [
+          { name: 'قفز الحبل أو القفز المتقاطع (Jumping Jacks)', sets: 4, reps: '40 ثانية' },
+          { name: 'متسلق الجبال (Mountain Climbers)', sets: 4, reps: '30 ثانية' },
+          { name: 'تمرين البيربي (Burpees)', sets: 3, reps: '10 تكرارات' },
+          { name: 'الركض في المكان مع رفع الركبتين (High Knees)', sets: 4, reps: '30 ثانية' }
+        ]
+      },
+      mobility: {
+        title: 'إطالة ومرونة وفك تيبّس الجلوس الطويل (Mobility & Recovery)',
+        desc: 'مدة التمرين: 20 دقيقة • مثالي بعد ساعات الدراسة الطويلة لتخفيف آلام الرقبة والظهر.',
+        durationMin: 20,
+        exercises: [
+          { name: 'إطالة عضلات الورك (Hip Flexor Stretch)', sets: 2, reps: '45 ثانية لكل جهة' },
+          { name: 'وضعية القطة والبقرة للعمود الفقري (Cat-Cow)', sets: 3, reps: '10 تكرارات' },
+          { name: 'فتح الصدر والكتفين (Thoracic Opener)', sets: 2, reps: '40 ثانية' },
+          { name: 'إطالة أوتار الركبة (Hamstring Stretch)', sets: 2, reps: '45 ثانية لكل ساق' }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'tawazun_study_fitness_v1';
+
+    function getTodayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function getDefaultState() {
+      const today = getTodayISO();
+      return {
+        theme: 'light',
+        activeView: 'dashboard',
+        xp: 120,
+        streak: 1,
+        lastActiveDate: today,
+        studyGoalMins: 120,
+        fitnessGoalMins: 45,
+        selectedTemplate: 'home',
+        tasksScopeFilter: 'all',
+        currentCardIdx: 0,
+        cardFlipped: false,
+        pomoSessionsToday: 0,
+        waterCupsToday: 3,
+        waterDate: today,
+        nutrition: {
+          weight: 72,
+          height: 175,
+          age: 22,
+          activity: 1.55
+        },
+        tasks: [
+          { id: 't1', title: 'مراجعة ملخص الفصل الأول وحل 10 مسائل', subject: 'رياضيات', priority: 'high', mins: 50, scope: 'daily', done: false },
+          { id: 't2', title: 'قراءة مقال علمي وتلخيص أهم المصطلحات', subject: 'لغة إنجليزية', priority: 'medium', mins: 30, scope: 'daily', done: true },
+          { id: 't3', title: 'تحضير مشروع نهاية الأسبوع العملي', subject: 'برمجة', priority: 'medium', mins: 90, scope: 'weekly', done: false }
+        ],
+        flashcards: [
+          { id: 'fc1', subject: 'إنتاجية', q: 'ما هو مبدأ الاستدعاء النشط (Active Recall)؟', a: 'هو اختبار الذاكرة واستخراج المعلومة من الدماغ دون النظر للمصدر، مما يقوي الروابط العصبية.', ease: 'easy' },
+          { id: 'fc2', subject: 'لياقة', q: 'لماذا يُعد شرب الماء مهماً للتركيز الذهني؟', a: 'حتى الجفاف الخفيف بنسبة 1-2% يقلل من الانتباه والذاكرة قصيرة المدى ويرفع الشعور بالإجهاد.', ease: 'medium' },
+          { id: 'fc3', subject: 'علوم', q: 'ما الفرق بين التمارين الهوائية (Cardio) وتمارين المقاومة؟', a: 'الكارديو يقوي القلب والتحمل التنفسي، بينما المقاومة تبني الكتلة العضلية وكثافة العظام.', ease: 'hard' }
+        ],
+        cornell: {
+          topic: 'أساسيات التركيز العميق والتعلم الفعّال',
+          cues: '- تقنية بومودورو\n- الاستدعاء النشط\n- النوم والذاكرة',
+          main: 'تقسيم وقت الدراسة إلى فترات مركزة مع فترات راحة قصيرة يمنع الإرهاق الذهني ويحافظ على جودة الاستيعاب.',
+          summary: 'الاستمرارية اليومية مع المراجعة النشطة والنوم الكافي هي مفتاح التفوق الدراسي.'
+        },
+        habits: [
+          { id: 'h1', title: 'النوم 7-8 ساعات منتظمة', done: true },
+          { id: 'h2', title: 'شرب 2.5 لتر من الماء', done: false },
+          { id: 'h3', title: 'ساعتان من الدراسة المركزة بدون هاتف', done: false },
+          { id: 'h4', title: '30-45 دقيقة نشاط بدني أو مشي سريع', done: false },
+          { id: 'h5', title: 'مراجعة سريعة للبطاقات قبل النوم', done: false }
+        ],
+        workoutHistory: [
+          { id: 'w1', date: today, name: 'تمارين منزلية شاملة (Full Body)', sets: 3, reps: '15 تكرار', weight: 'وزن الجسم', mins: 30 }
+        ],
+        // Last 7 days log: { 'YYYY-MM-DD': { studyMins: number, fitMins: number } }
+        dailyLogs: {
+          [today]: { studyMins: 45, fitMins: 30 }
+        }
+      };
+    }
+
+    function loadState() {
+      const def = getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        const today = getTodayISO();
+
+        // Reset daily water counter if it's a new calendar day
+        if (parsed.waterDate !== today) {
+          parsed.waterCupsToday = 0;
+          parsed.waterDate = today;
+          parsed.pomoSessionsToday = 0;
+        }
+
+        if (!parsed.dailyLogs) parsed.dailyLogs = {};
+        if (!parsed.dailyLogs[today]) {
+          parsed.dailyLogs[today] = { studyMins: 0, fitMins: 0 };
+        }
+
+        return {
+          ...def,
+          ...parsed,
+          nutrition: { ...def.nutrition, ...(parsed.nutrition || {}) },
+          cornell: { ...def.cornell, ...(parsed.cornell || {}) }
+        };
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        return def;
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    /* =========================================================================
+       2. WEB AUDIO API (CLEAN BUILT-IN CHIME WITHOUT EXTERNAL FILES)
+       ========================================================================= */
+    function playChime(freq = 587.33, duration = 0.35) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration + 0.02);
+      } catch (e) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
+    }
+
+    /* =========================================================================
+       3. TOAST NOTIFICATIONS & XP REWARDS
+       ========================================================================= */
+    let toastTimer = null;
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+
+      box.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold backdrop-blur-md ';
+      if (type === 'success') {
+        box.className += 'bg-emerald-900/95 text-emerald-50 border-emerald-700';
+      } else if (type === 'study') {
+        box.className += 'bg-indigo-900/95 text-indigo-50 border-indigo-700';
+      } else {
+        box.className += 'bg-slate-900/95 text-white border-slate-700';
+      }
+
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3200);
+    }
+
+    function hideToast() {
+      document.getElementById('toast').classList.add('hidden');
+    }
+
+    function awardXP(points, reason) {
+      state.xp = (state.xp || 0) + points;
+      const today = getTodayISO();
+      if (state.lastActiveDate !== today) {
+        const yest = new Date();
+        yest.setDate(yest.getDate() - 1);
+        const yestISO = yest.toISOString().split('T')[0];
+        state.streak = state.lastActiveDate === yestISO ? (state.streak || 0) + 1 : 1;
+        state.lastActiveDate = today;
+      }
+      saveState();
+      renderHeader();
+      if (reason) {
+        showToast(`${reason} (+${points} XP)`, 'success');
+      }
+    }
+
+    function logDailyMinutes(studyDelta = 0, fitDelta = 0) {
+      const today = getTodayISO();
+      if (!state.dailyLogs[today]) {
+        state.dailyLogs[today] = { studyMins: 0, fitMins: 0 };
+      }
+      state.dailyLogs[today].studyMins += studyDelta;
+      state.dailyLogs[today].fitMins += fitDelta;
+      saveState();
+    }
+
+    /* =========================================================================
+       4. THEME & VIEW NAVIGATION
+       ========================================================================= */
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+      if (state.activeView === 'analytics') {
+        drawWeeklyChart();
+      }
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      saveState();
+
+      document.querySelectorAll('.view-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-slate-900 text-white dark:bg-study-600 shadow-sm'
+          : 'nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+
+      if (viewName === 'analytics') {
+        requestAnimationFrame(drawWeeklyChart);
+      }
+    }
+
+    /* =========================================================================
+       5. POMODORO TIMER LOGIC
+       ========================================================================= */
+    let pomoFocusMins = 25;
+    let pomoBreakMins = 5;
+    let pomoIsBreak = false;
+    let pomoSeconds = 25 * 60;
+    let pomoInterval = null;
+    let pomoRunning = false;
+
+    function formatMMSS(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updatePomodoroUI() {
+      document.getElementById('pomo-clock').textContent = formatMMSS(pomoSeconds);
+      document.getElementById('pomo-sessions-count').textContent = state.pomoSessionsToday || 0;
+      document.getElementById('pomo-toggle-btn').textContent = pomoRunning ? '⏸️ إيقاف مؤقت' : '▶️ ابدأ التركيز';
+
+      const badge = document.getElementById('pomo-mode-badge');
+      if (pomoIsBreak) {
+        badge.textContent = 'وقت الاستراحة';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-fit-100 text-fit-800 dark:bg-fit-950 dark:text-fit-300';
+      } else {
+        badge.textContent = 'جلسة تركيز';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-study-100 text-study-800 dark:bg-study-950 dark:text-study-300';
+      }
+    }
+
+    function stopPomodoroInterval() {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+      }
+      pomoRunning = false;
+    }
+
+    function setPomodoroPreset(focusM, breakM) {
+      stopPomodoroInterval();
+      pomoFocusMins = focusM;
+      pomoBreakMins = breakM;
+      pomoIsBreak = false;
+      pomoSeconds = focusM * 60;
+      document.getElementById('custom-pomo-panel').classList.add('hidden');
+      updatePomodoroUI();
+    }
+
+    function toggleCustomPomoInputs() {
+      document.getElementById('custom-pomo-panel').classList.toggle('hidden');
+    }
+
+    function applyCustomPomodoro() {
+      const f = Math.max(1, Math.min(180, parseInt(document.getElementById('custom-focus-min').value, 10) || 25));
+      const b = Math.max(1, Math.min(60, parseInt(document.getElementById('custom-break-min').value, 10) || 5));
+      setPomodoroPreset(f, b);
+      showToast(`تم ضبط البومودورو: ${f} دقيقة تركيز / ${b} دقيقة راحة`, 'study');
+    }
+
+    function finishPomodoroCycle() {
+      playChime(659.25, 0.45);
+      if (!pomoIsBreak) {
+        state.pomoSessionsToday = (state.pomoSessionsToday || 0) + 1;
+        logDailyMinutes(pomoFocusMins, 0);
+        awardXP(30, `أتممت جلسة تركيز (${pomoFocusMins} دقيقة)`);
+        pomoIsBreak = true;
+        pomoSeconds = pomoBreakMins * 60;
+        renderDashboard();
+      } else {
+        showToast('انتهت الاستراحة! مستعد لجلسة تركيز جديدة.', 'study');
+        pomoIsBreak = false;
+        pomoSeconds = pomoFocusMins * 60;
+      }
+      updatePomodoroUI();
+    }
+
+    function togglePomodoro() {
+      if (pomoRunning) {
+        stopPomodoroInterval();
+        updatePomodoroUI();
+        return;
+      }
+      pomoRunning = true;
+      updatePomodoroUI();
+      pomoInterval = setInterval(() => {
+        if (pomoSeconds > 0) {
+          pomoSeconds -= 1;
+          updatePomodoroUI();
+        } else {
+          stopPomodoroInterval();
+          finishPomodoroCycle();
+        }
+      }, 1000);
+    }
+
+    function resetPomodoro() {
+      stopPomodoroInterval();
+      pomoIsBreak = false;
+      pomoSeconds = pomoFocusMins * 60;
+      updatePomodoroUI();
+    }
+
+    function completePomodoroEarly() {
+      stopPomodoroInterval();
+      if (!pomoIsBreak) {
+        finishPomodoroCycle();
+      } else {
+        resetPomodoro();
+      }
+    }
+
+    /* =========================================================================
+       6. STUDY TASKS, FLASHCARDS & CORNELL NOTES
+       ========================================================================= */
+    function setTaskScopeFilter(scope) {
+      state.tasksScopeFilter = scope;
+      saveState();
+      renderStudyTasks();
+    }
+
+    function addStudyTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('task-title').value.trim();
+      const subject = document.getElementById('task-subject').value.trim();
+      const priority = document.getElementById('task-priority').value;
+      const mins = Math.max(5, parseInt(document.getElementById('task-mins').value, 10) || 30);
+      const scope = document.getElementById('task-scope').value;
+      if (!title || !subject) return;
+
+      state.tasks.unshift({
+        id: `t-${Date.now()}`,
+        title,
+        subject,
+        priority,
+        mins,
+        scope,
+        done: false
+      });
+
+      e.target.reset();
+      document.getElementById('task-mins').value = 45;
+      saveState();
+      renderStudyTasks();
+      renderDashboard();
+      showToast('تمت إضافة المهمة الدراسية.', 'study');
+    }
+
+    function toggleStudyTask(id) {
+      const task = state.tasks.find((t) => t.id === id);
+      if (!task) return;
+      task.done = !task.done;
+      if (task.done) {
+        logDailyMinutes(task.mins, 0);
+        awardXP(20, `أنجزت: ${task.title}`);
+      }
+      saveState();
+      renderStudyTasks();
+      renderDashboard();
+    }
+
+    function deleteStudyTask(id) {
+      state.tasks = state.tasks.filter((t) => t.id !== id);
+      saveState();
+      renderStudyTasks();
+      renderDashboard();
+    }
+
+    function renderStudyTasks() {
+      document.querySelectorAll('.task-scope-btn').forEach((btn) => {
+        const active = btn.dataset.scope === state.tasksScopeFilter;
+        btn.className = active
+          ? 'task-scope-btn px-3 py-1 rounded-lg text-xs font-bold cursor-pointer bg-study-600 text-white'
+          : 'task-scope-btn px-3 py-1 rounded-lg text-xs font-bold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+
+      const listEl = document.getElementById('study-tasks-list');
+      const filtered = state.tasks.filter((t) => state.tasksScopeFilter === 'all' || t.scope === state.tasksScopeFilter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">لا توجد مهام ضمن هذا التصنيف حالياً.</p>`;
+        return;
+      }
+
+      const priorityMap = {
+        high: { label: 'عالية', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300' },
+        medium: { label: 'متوسطة', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' },
+        low: { label: 'عادية', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' }
+      };
+
+      listEl.innerHTML = filtered.map((t) => {
+        const p = priorityMap[t.priority] || priorityMap.medium;
+        return `
+          <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <label class="flex items-start gap-2.5 flex-1 cursor-pointer">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleStudyTask('${t.id}')"
+                class="mt-1 w-4 h-4 accent-study-600 rounded cursor-pointer" />
+              <div>
+                <p class="text-xs sm:text-sm font-bold ${t.done ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${escapeHtml(t.title)}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="text-[11px] font-bold text-study-600 dark:text-study-400">${escapeHtml(t.subject)}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-md font-bold ${p.cls}">${p.label}</span>
+                  <span class="num-font text-[11px] text-slate-500">⏱️ ${t.mins}د</span>
+                  <span class="text-[10px] text-slate-400">(${t.scope === 'weekly' ? 'أسبوعي' : 'يومي'})</span>
+                </div>
+              </div>
+            </label>
+            <button type="button" onclick="deleteStudyTask('${t.id}')" title="حذف المهمة"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 text-xs cursor-pointer">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Active Recall Flashcards
+    function flipStudyCard() {
+      state.cardFlipped = !state.cardFlipped;
+      document.getElementById('study-card-3d').classList.toggle('flipped', state.cardFlipped);
+    }
+
+    function nextStudyCard() {
+      if (state.flashcards.length === 0) return;
+      state.cardFlipped = false;
+      state.currentCardIdx = (state.currentCardIdx + 1) % state.flashcards.length;
+      saveState();
+      renderFlashcards();
+    }
+
+    function prevStudyCard() {
+      if (state.flashcards.length === 0) return;
+      state.cardFlipped = false;
+      state.currentCardIdx = (state.currentCardIdx - 1 + state.flashcards.length) % state.flashcards.length;
+      saveState();
+      renderFlashcards();
+    }
+
+    function rateStudyCard(ease) {
+      if (state.flashcards.length === 0) return;
+      const card = state.flashcards[state.currentCardIdx];
+      card.ease = ease;
+      if (ease === 'easy') {
+        awardXP(10, 'استرجاع ممتاز للبطاقة');
+      }
+      nextStudyCard();
+      renderDashboard();
+    }
+
+    function toggleAddCardForm() {
+      document.getElementById('new-card-form').classList.toggle('hidden');
+    }
+
+    function addStudyCard(e) {
+      e.preventDefault();
+      const subject = document.getElementById('new-card-subject').value.trim() || 'عام';
+      const q = document.getElementById('new-card-q').value.trim();
+      const a = document.getElementById('new-card-a').value.trim();
+      if (!q || !a) return;
+
+      state.flashcards.unshift({
+        id: `fc-${Date.now()}`,
+        subject,
+        q,
+        a,
+        ease: 'medium'
+      });
+      state.currentCardIdx = 0;
+      state.cardFlipped = false;
+      e.target.reset();
+      document.getElementById('new-card-form').classList.add('hidden');
+      saveState();
+      renderFlashcards();
+      showToast('تمت إضافة بطاقة المراجعة بنجاح.', 'study');
+    }
+
+    function renderFlashcards() {
+      const cards = state.flashcards;
+      const card3d = document.getElementById('study-card-3d');
+      card3d.classList.toggle('flipped', Boolean(state.cardFlipped));
+
+      if (cards.length === 0) {
+        document.getElementById('fc-progress-text').textContent = '0 / 0';
+        document.getElementById('fc-question-text').textContent = 'أضف أول بطاقة مراجعة للبدء في الاستدعاء النشط';
+        document.getElementById('fc-answer-text').textContent = '';
+        return;
+      }
+
+      if (state.currentCardIdx >= cards.length) state.currentCardIdx = 0;
+      const current = cards[state.currentCardIdx];
+      document.getElementById('fc-progress-text').textContent = `${state.currentCardIdx + 1} / ${cards.length}`;
+      document.getElementById('fc-subject-tag').textContent = current.subject;
+      document.getElementById('fc-question-text').textContent = current.q;
+      document.getElementById('fc-answer-text').textContent = current.a;
+
+      const easeEl = document.getElementById('fc-ease-tag');
+      if (current.ease === 'easy') {
+        easeEl.textContent = '🟢 سهل';
+        easeEl.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
+      } else if (current.ease === 'hard') {
+        easeEl.textContent = '🔴 يحتاج تكرار';
+        easeEl.className = 'text-xs font-bold text-rose-600 dark:text-rose-400';
+      } else {
+        easeEl.textContent = '🟡 متوسط';
+        easeEl.className = 'text-xs font-bold text-amber-600 dark:text-amber-400';
+      }
+    }
+
+    // Cornell Notes
+    function renderCornellNotes() {
+      document.getElementById('note-topic').value = state.cornell.topic || '';
+      document.getElementById('note-cues').value = state.cornell.cues || '';
+      document.getElementById('note-main').value = state.cornell.main || '';
+      document.getElementById('note-summary').value = state.cornell.summary || '';
+    }
+
+    function saveCornellNotes() {
+      state.cornell = {
+        topic: document.getElementById('note-topic').value,
+        cues: document.getElementById('note-cues').value,
+        main: document.getElementById('note-main').value,
+        summary: document.getElementById('note-summary').value
+      };
+      saveState();
+    }
+
+    function copyCornellNotes() {
+      const c = state.cornell;
+      const formatted = `الموضوع: ${c.topic}\n\n[الكلمات المفتاحية]\n${c.cues}\n\n[الملاحظات]\n${c.main}\n\n[الملخص]\n${c.summary}`;
+      const temp = document.createElement('textarea');
+      temp.value = formatted;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('تم نسخ الملاحظات إلى الحافظة 📋', 'study');
+    }
+
+    function downloadCornellNotesTxt() {
+      const c = state.cornell;
+      const formatted = `الموضوع: ${c.topic}\n====================================\nالكلمات المفتاحية والأسئلة:\n${c.cues}\n\nالملاحظات التفصيلية:\n${c.main}\n\nملخص الدرس:\n${c.summary}\n`;
+      const blob = new Blob([formatted], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cornell-notes-${getTodayISO()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       7. FITNESS HUB: WORKOUTS, REST/TABATA TIMER, HYDRATION & NUTRITION
+       ========================================================================= */
+    function selectWorkoutTemplate(key) {
+      state.selectedTemplate = key;
+      saveState();
+      renderFitnessTemplates();
+    }
+
+    function renderFitnessTemplates() {
+      document.querySelectorAll('.tpl-btn').forEach((btn) => {
+        const active = btn.dataset.tpl === state.selectedTemplate;
+        btn.className = active
+          ? 'tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-fit-600 text-white'
+          : 'tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      });
+
+      const tpl = WORKOUT_TEMPLATES[state.selectedTemplate] || WORKOUT_TEMPLATES.home;
+      document.getElementById('tpl-title').textContent = tpl.title;
+      document.getElementById('tpl-desc').textContent = tpl.desc;
+      document.getElementById('tpl-exercises-list').innerHTML = tpl.exercises.map((ex) => `
+        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-800 dark:text-slate-200">${escapeHtml(ex.name)}</span>
+          <span class="num-font font-bold text-fit-600 dark:text-fit-400 whitespace-nowrap">${ex.sets} × ${escapeHtml(ex.reps)}</span>
+        </div>
+      `).join('');
+    }
+
+    function logTemplateWorkout() {
+      const tpl = WORKOUT_TEMPLATES[state.selectedTemplate] || WORKOUT_TEMPLATES.home;
+      state.workoutHistory.unshift({
+        id: `w-${Date.now()}`,
+        date: getTodayISO(),
+        name: tpl.title.split('(')[0].trim(),
+        sets: tpl.exercises.length,
+        reps: 'برنامج كامل',
+        weight: `${tpl.durationMin} دقيقة`,
+        mins: tpl.durationMin
+      });
+      logDailyMinutes(0, tpl.durationMin);
+      awardXP(40, `أكملت ${tpl.title.split('(')[0].trim()}`);
+      renderWorkoutHistory();
+      renderDashboard();
+    }
+
+    function logCustomExercise(e) {
+      e.preventDefault();
+      const name = document.getElementById('ex-name').value.trim();
+      const sets = Math.max(1, parseInt(document.getElementById('ex-sets').value, 10) || 3);
+      const reps = document.getElementById('ex-reps').value.trim() || '12 تكرار';
+      const weight = document.getElementById('ex-weight').value.trim() || 'وزن الجسم';
+      if (!name) return;
+
+      state.workoutHistory.unshift({
+        id: `w-${Date.now()}`,
+        date: getTodayISO(),
+        name,
+        sets,
+        reps,
+        weight,
+        mins: 15
+      });
+
+      e.target.reset();
+      document.getElementById('ex-sets').value = 3;
+      document.getElementById('ex-reps').value = '12 تكرار';
+      logDailyMinutes(0, 15);
+      awardXP(25, `سجلت تمرين: ${name}`);
+      renderWorkoutHistory();
+      renderDashboard();
+    }
+
+    function deleteWorkoutEntry(id) {
+      state.workoutHistory = state.workoutHistory.filter((w) => w.id !== id);
+      saveState();
+      renderWorkoutHistory();
+      renderDashboard();
+    }
+
+    function renderWorkoutHistory() {
+      const list = document.getElementById('workout-history-list');
+      document.getElementById('total-logged-exercises').textContent = `${state.workoutHistory.length} تمرين`;
+
+      if (state.workoutHistory.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">لم تسجّل أي تمارين بعد. ابدأ بأحد القوالب أو أضف تمرينك الأول.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.workoutHistory.map((w) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+          <div>
+            <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(w.name)}</p>
+            <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="num-font font-bold text-fit-600 dark:text-fit-400">${w.sets} مجموعات × ${escapeHtml(w.reps)}</span>
+              <span>•</span>
+              <span class="font-semibold">${escapeHtml(w.weight)}</span>
+              <span>•</span>
+              <span class="num-font">${w.date}</span>
+            </div>
+          </div>
+          <button type="button" onclick="deleteWorkoutEntry('${w.id}')" title="حذف"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 text-xs cursor-pointer">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // Rest & HIIT/Tabata Audio Timer
+    let fitSeconds = 45;
+    let fitInterval = null;
+    let fitRunning = false;
+    let tabataActive = false;
+    let tabataRound = 1;
+    let tabataWorkPhase = true;
+
+    function updateFitTimerUI() {
+      document.getElementById('fit-timer-display').textContent = formatMMSS(fitSeconds);
+      document.getElementById('fit-timer-btn').textContent = fitRunning ? '⏸️ إيقاف مؤقت' : '▶️ تشغيل المؤقت';
+    }
+
+    function stopFitInterval() {
+      if (fitInterval) {
+        clearInterval(fitInterval);
+        fitInterval = null;
+      }
+      fitRunning = false;
+    }
+
+    function startRestCountdown(sec) {
+      stopFitInterval();
+      tabataActive = false;
+      fitSeconds = sec;
+      document.getElementById('hiit-phase-badge').textContent = 'راحة بين الجولات';
+      document.getElementById('fit-timer-sub').textContent = `مؤقت استشفاء لمدة ${sec} ثانية`;
+      updateFitTimerUI();
+    }
+
+    function setupTabataMode() {
+      stopFitInterval();
+      tabataActive = true;
+      tabataRound = 1;
+      tabataWorkPhase = true;
+      fitSeconds = 20;
+      document.getElementById('hiit-phase-badge').textContent = 'تمرين عالي الشدة 🔥';
+      document.getElementById('fit-timer-sub').textContent = 'Tabata: الجولة 1 من 8 (20ث عمل / 10ث راحة)';
+      updateFitTimerUI();
+    }
+
+    function toggleFitTimer() {
+      if (fitRunning) {
+        stopFitInterval();
+        updateFitTimerUI();
+        return;
+      }
+      fitRunning = true;
+      updateFitTimerUI();
+
+      fitInterval = setInterval(() => {
+        if (fitSeconds > 0) {
+          fitSeconds -= 1;
+          if (fitSeconds <= 3 && fitSeconds > 0) {
+            playChime(440, 0.12);
+          }
+          updateFitTimerUI();
+        } else {
+          playChime(784, 0.4);
+          if (tabataActive) {
+            if (tabataWorkPhase) {
+              tabataWorkPhase = false;
+              fitSeconds = 10;
+              document.getElementById('hiit-phase-badge').textContent = 'استراحة سريعة 😮‍💨';
+              document.getElementById('fit-timer-sub').textContent = `Tabata: راحة بعد الجولة ${tabataRound} من 8`;
+            } else if (tabataRound < 8) {
+              tabataRound += 1;
+              tabataWorkPhase = true;
+              fitSeconds = 20;
+              document.getElementById('hiit-phase-badge').textContent = 'تمرين عالي الشدة 🔥';
+              document.getElementById('fit-timer-sub').textContent = `Tabata: الجولة ${tabataRound} من 8`;
+            } else {
+              stopFitInterval();
+              tabataActive = false;
+              document.getElementById('hiit-phase-badge').textContent = 'مكتمل ✅';
+              logDailyMinutes(0, 10);
+              awardXP(30, 'أنهيت 8 جولات Tabata بنجاح');
+              renderDashboard();
+            }
+            updateFitTimerUI();
+          } else {
+            stopFitInterval();
+            document.getElementById('hiit-phase-badge').textContent = 'انتهت الراحة ⚡';
+            showToast('انتهى وقت الراحة! ابدأ الجولة التالية.', 'success');
+            updateFitTimerUI();
+          }
+        }
+      }, 1000);
+    }
+
+    function resetFitTimer() {
+      stopFitInterval();
+      tabataActive = false;
+      fitSeconds = 45;
+      document.getElementById('hiit-phase-badge').textContent = 'جاهز';
+      document.getElementById('fit-timer-sub').textContent = 'اختر مدة الراحة أو وضع تاباتا (8 جولات)';
+      updateFitTimerUI();
+    }
+
+    // Hydration & Nutrition Calculator
+    function getNutritionTargets() {
+      const n = state.nutrition;
+      // Mifflin-St Jeor baseline estimation + activity multiplier
+      const bmr = (10 * n.weight) + (6.25 * n.height) - (5 * n.age) + 5;
+      const calories = Math.round(bmr * n.activity);
+      const waterLiters = Number((n.weight * 0.035).toFixed(2));
+      const proteinGrams = Math.round(n.weight * 1.7);
+      return { calories, waterLiters, proteinGrams };
+    }
+
+    function recalculateNutrition() {
+      state.nutrition = {
+        weight: Math.max(30, parseFloat(document.getElementById('calc-weight').value) || 72),
+        height: Math.max(120, parseFloat(document.getElementById('calc-height').value) || 175),
+        age: Math.max(12, parseFloat(document.getElementById('calc-age').value) || 22),
+        activity: parseFloat(document.getElementById('calc-activity').value) || 1.55
+      };
+      saveState();
+      renderNutritionAndWater();
+      renderDashboard();
+    }
+
+    function addWaterCup() {
+      state.waterCupsToday = (state.waterCupsToday || 0) + 1;
+      state.waterDate = getTodayISO();
+      const targets = getNutritionTargets();
+      const currentLiters = state.waterCupsToday * 0.25;
+      if (currentLiters >= targets.waterLiters) {
+        const waterHabit = state.habits.find((h) => h.id === 'h2');
+        if (waterHabit) waterHabit.done = true;
+      }
+      awardXP(5, 'أضفت كوب ماء (250 مل) 💧');
+      renderNutritionAndWater();
+      renderHabits();
+      renderDashboard();
+    }
+
+    function removeWaterCup() {
+      if ((state.waterCupsToday || 0) > 0) {
+        state.waterCupsToday -= 1;
+        saveState();
+        renderNutritionAndWater();
+        renderDashboard();
+      }
+    }
+
+    function renderNutritionAndWater() {
+      document.getElementById('calc-weight').value = state.nutrition.weight;
+      document.getElementById('calc-height').value = state.nutrition.height;
+      document.getElementById('calc-age').value = state.nutrition.age;
+      document.getElementById('calc-activity').value = String(state.nutrition.activity);
+
+      const { calories, waterLiters, proteinGrams } = getNutritionTargets();
+      document.getElementById('res-water').textContent = `${waterLiters.toFixed(1)} لتر`;
+      document.getElementById('res-calories').textContent = `${calories} kcal`;
+      document.getElementById('res-protein').textContent = `${proteinGrams} جم`;
+
+      const currentLiters = (state.waterCupsToday || 0) * 0.25;
+      const pct = Math.min(100, Math.round((currentLiters / Math.max(0.5, waterLiters)) * 100));
+      document.getElementById('fit-water-liters').textContent = currentLiters.toFixed(2);
+      document.getElementById('fit-water-target').textContent = waterLiters.toFixed(2);
+      document.getElementById('fit-water-bar').style.width = `${pct}%`;
+    }
+
+    /* =========================================================================
+       8. ANALYTICS CHART (CANVAS) & SHARED HABITS
+       ========================================================================= */
+    function toggleHabit(id) {
+      const h = state.habits.find((item) => item.id === id);
+      if (!h) return;
+      h.done = !h.done;
+      if (h.done) {
+        awardXP(15, `أنجزت عادة: ${h.title}`);
+      }
+      saveState();
+      renderHabits();
+      renderDashboard();
+    }
+
+    function addCustomHabit(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-habit-title').value.trim();
+      if (!title) return;
+      state.habits.push({
+        id: `h-${Date.now()}`,
+        title,
+        done: false
+      });
+      e.target.reset();
+      saveState();
+      renderHabits();
+      renderDashboard();
+    }
+
+    function renderHabits() {
+      const doneCount = state.habits.filter((h) => h.done).length;
+      const total = state.habits.length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById('dash-habits-count').textContent = `${doneCount}/${total}`;
+      document.getElementById('analytics-habits-pct').textContent = `${pct}%`;
+
+      const renderItem = (h) => `
+        <label class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit('${h.id}')"
+              class="w-4 h-4 accent-fit-600 rounded cursor-pointer" />
+            <span class="text-xs font-bold ${h.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(h.title)}</span>
+          </div>
+          <span class="text-xs">${h.done ? '✅' : '⬜'}</span>
+        </label>
+      `;
+
+      document.getElementById('dash-habits-list').innerHTML = state.habits.slice(0, 5).map(renderItem).join('');
+      document.getElementById('analytics-habits-list').innerHTML = state.habits.map(renderItem).join('');
+    }
+
+    function drawWeeklyChart() {
+      const canvas = document.getElementById('weekly-chart-canvas');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const width = parent.clientWidth || 500;
+      const height = parent.clientHeight || 256;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const isDark = state.theme === 'dark';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.12)';
+
+      // Build last 7 days array
+      const dayNamesAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const daysData = [];
+      for (let i = 6; i >= 0; i -= 1) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = d.toISOString().split('T')[0];
+        const log = state.dailyLogs[iso] || { studyMins: 0, fitMins: 0 };
+        daysData.push({
+          label: dayNamesAr[d.getDay()],
+          study: log.studyMins || 0,
+          fit: log.fitMins || 0
+        });
+      }
+
+      const maxVal = Math.max(120, ...daysData.map((d) => Math.max(d.study, d.fit)));
+      const padLeft = 36;
+      const padRight = 16;
+      const padTop = 18;
+      const padBottom = 32;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      // Horizontal grid lines
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'right';
+
+      for (let step = 0; step <= 4; step += 1) {
+        const y = padTop + (chartH * step) / 4;
+        const val = Math.round(maxVal * (1 - step / 4));
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(String(val), padLeft - 6, y + 4);
+      }
+
+      // Draw grouped bars
+      const slotW = chartW / daysData.length;
+      const barW = Math.min(18, slotW * 0.28);
+
+      daysData.forEach((d, idx) => {
+        const centerX = padLeft + slotW * idx + slotW / 2;
+
+        // Study Bar (Indigo)
+        const studyH = (d.study / maxVal) * chartH;
+        ctx.fillStyle = '#4f46e5';
+        roundRect(ctx, centerX - barW - 2, padTop + chartH - studyH, barW, studyH, 4);
+
+        // Fitness Bar (Emerald)
+        const fitH = (d.fit / maxVal) * chartH;
+        ctx.fillStyle = '#10b981';
+        roundRect(ctx, centerX + 2, padTop + chartH - fitH, barW, fitH, 4);
+
+        // Day Label
+        ctx.fillStyle = textColor;
+        ctx.font = '600 11px "IBM Plex Sans Arabic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.label, centerX, height - 10);
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      if (h <= 0) return;
+      const radius = Math.min(r, h / 2, w / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.activeView === 'analytics') {
+        drawWeeklyChart();
+      }
+    });
+
+    /* =========================================================================
+       9. DASHBOARD RENDERING & JSON BACKUP EXPORT/IMPORT
+       ========================================================================= */
+    function renderHeader() {
+      document.getElementById('header-streak').textContent = state.streak || 0;
+      document.getElementById('header-xp').textContent = state.xp || 0;
+    }
+
+    function renderDashboard() {
+      const today = getTodayISO();
+      const todayLog = state.dailyLogs[today] || { studyMins: 0, fitMins: 0 };
+
+      const dateFormatter = new Intl.DateTimeFormat('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('today-date-label').textContent = dateFormatter.format(new Date());
+
+      const studyPct = Math.min(100, Math.round((todayLog.studyMins / state.studyGoalMins) * 100));
+      const fitPct = Math.min(100, Math.round((todayLog.fitMins / state.fitnessGoalMins) * 100));
+      const overallPct = Math.round((studyPct + fitPct) / 2);
+
+      document.getElementById('dash-study-mins').textContent = todayLog.studyMins;
+      document.getElementById('dash-study-goal').textContent = state.studyGoalMins;
+      document.getElementById('dash-study-pct').textContent = `${studyPct}%`;
+      document.getElementById('dash-study-bar').style.width = `${studyPct}%`;
+
+      document.getElementById('dash-fit-mins').textContent = todayLog.fitMins;
+      document.getElementById('dash-fit-goal').textContent = state.fitnessGoalMins;
+      document.getElementById('dash-fit-pct').textContent = `${fitPct}%`;
+      document.getElementById('dash-fit-bar').style.width = `${fitPct}%`;
+
+      document.getElementById('dash-overall-pct').textContent = `${overallPct}%`;
+
+      // Mind-Body Balance Score
+      const diff = Math.abs(studyPct - fitPct);
+      const balanceScore = Math.max(40, 100 - diff);
+      document.getElementById('balance-score').textContent = balanceScore;
+
+      const badge = document.getElementById('balance-badge');
+      const advice = document.getElementById('balance-advice');
+      if (diff <= 20) {
+        badge.textContent = 'متوازن ⚖️';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400 text-slate-950';
+        advice.textContent = 'توازن رائع بين التركيز الذهني والنشاط البدني! استمر على هذا الإيقاع.';
+      } else if (studyPct > fitPct) {
+        badge.textContent = 'تركيز ذهني مرتفع 📚';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-300 text-slate-950';
+        advice.textContent = 'أنجزت وقتاً جيداً في الدراسة؛ خذ 20 دقيقة للحركة أو الإطالة لتنشيط الدورة الدموية.';
+      } else {
+        badge.textContent = 'نشاط بدني مرتفع 💪';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-300 text-slate-950';
+        advice.textContent = 'نشاطك الرياضي ممتاز اليوم! استثمر طاقتك في جلسة بومودورو دراسية مركزة.';
+      }
+
+      // Summary Counters
+      const doneTasks = state.tasks.filter((t) => t.done).length;
+      document.getElementById('dash-tasks-done').textContent = `${doneTasks}/${state.tasks.length}`;
+      const masteredCards = state.flashcards.filter((c) => c.ease === 'easy').length;
+      document.getElementById('dash-cards-mastered').textContent = masteredCards;
+      document.getElementById('dash-workouts-count').textContent = state.workoutHistory.length;
+
+      // Water & Fitness Snapshot
+      const { calories, waterLiters } = getNutritionTargets();
+      const currentLiters = (state.waterCupsToday || 0) * 0.25;
+      document.getElementById('dash-water-cups').textContent = state.waterCupsToday || 0;
+      document.getElementById('dash-water-liters').textContent = currentLiters.toFixed(1);
+      document.getElementById('dash-water-target').textContent = waterLiters.toFixed(1);
+      document.getElementById('dash-calories-target').textContent = `${calories} kcal`;
+      document.getElementById('dash-recent-workout').textContent = state.workoutHistory[0] ? state.workoutHistory[0].name : 'لا يوجد بعد';
+
+      // Priority Tasks Preview
+      const previewEl = document.getElementById('dash-tasks-preview');
+      const topTasks = state.tasks.slice(0, 3);
+      previewEl.innerHTML = topTasks.length
+        ? topTasks.map((t) => `
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 cursor-pointer">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleStudyTask('${t.id}')" class="w-4 h-4 accent-study-600 rounded cursor-pointer" />
+              <span class="text-xs font-bold truncate ${t.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(t.title)}</span>
+            </label>
+          `).join('')
+        : '<p class="text-xs text-slate-400">لا توجد مهام مضافة.</p>';
+    }
+
+    // Export & Import JSON Backup
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tawazun-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية (JSON) بنجاح 📥', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || typeof imported !== 'object') throw new Error('Invalid JSON');
+          state = { ...getDefaultState(), ...imported };
+          saveState();
+          renderAll();
+          showToast('تم استيراد بياناتك واستعادتها بنجاح 📤', 'success');
+        } catch (err) {
+          showToast('ملف النسخة الاحتياطية غير صالح.', 'info');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderHeader();
+      switchView(state.activeView || 'dashboard');
+      updatePomodoroUI();
+      renderStudyTasks();
+      renderFlashcards();
+      renderCornellNotes();
+      renderFitnessTemplates();
+      renderWorkoutHistory();
+      updateFitTimerUI();
+      renderNutritionAndWater();
+      renderHabits();
+      renderDashboard();
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
+```<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html>
